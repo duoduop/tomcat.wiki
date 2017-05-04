@@ -696,3 +696,30 @@ xmlCopy = xmlCopy = new File(host.getConfigBaseFile(), cn.getBaseName() + ".xml"
      */
     private String server = null;
 ```
+可以看到，上述很多属性跟 web.xml 对应上。  接下来 HostConfig 代码会进入：
+```
+/**
+     * The Java class name of the default context configuration class
+     * for deployed web applications.
+     */
+    private String configClass = "org.apache.catalina.startup.ContextConfig";
+
+    Class<?> clazz = Class.forName(host.getConfigClass());
+    LifecycleListener listener = (LifecycleListener) clazz.newInstance();
+    context.addLifecycleListener(listener);
+
+    context.setName(cn.getName());
+    context.setPath(cn.getPath());
+    context.setWebappVersion(cn.getVersion());
+    context.setDocBase(cn.getBaseName());
+    host.addChild(context);
+```
+首先是对 ContextConfig 实例化的过程   
+1. 根据 org/apache/catalina/startup/Authenticators.properties 加载 authenticators
+2. 相关属性包括
+   ```
+      protected Context context = null;  // 关联的 Context
+      protected String defaultWebXml = null;
+   ```
+
+
