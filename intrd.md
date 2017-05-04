@@ -1,9 +1,14 @@
-# 入口: Main 函数 org.apache.catalina.startup.Bootstrap
+# 一、入口: Main 函数 org.apache.catalina.startup.Bootstrap
 根据 static 代码块确定环境信息：
 * catalina.home: D:\dev\workspace\tomcat85
-* catalina.base: D:\dev\workspace\tomcat85   
+* catalina.base: D:\dev\workspace\tomcat85    
 
-接着从 conf/Catalina.properties 中分别得到：
+在 Bootstrap 的 main 函数中，首先进行 init 操作，包括  
+## 1.1 classloader 初始化
+```
+initClassLoaders();
+```
+从 conf/Catalina.properties 中分别得到：
 ```
 common.loader="${catalina.base}/lib","${catalina.base}/lib/*.jar","${catalina.home}/lib","${catalina.home}/lib/*.jar"
 server.loader=
@@ -33,6 +38,8 @@ ucp.path=[file:/D:/dev/workspace/tomcat85/lib/,
 * ExtClassLoader 加载 /D:/dev/jdk/jre/lib/ext 
 * 启动类加载器(null代表) 加载JVM启动所需 java class   
 
-根据配置，同时设置`sharedclassloader、serverclassloader`，默认与 `commonclassloader` 相同  
+根据配置，同时设置`catalinaLoader、sharedLoader`，默认与 `commonclassloader` 相同  
 
-
+##1.2 设置 classloader
+* 在 `Bootstrap` 中  Thread.currentThread().setContextClassLoader(**catalinaLoader**);
+* 通过 bootstrap 实例化一个 `Catalina `对象，并 setParentClassLoader(**sharedLoader**)
