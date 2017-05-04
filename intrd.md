@@ -617,4 +617,82 @@ xml = new File(dir, Constants.ApplicationContextXml); // "META-INF/context.xml"
 xmlCopy = xmlCopy = new File(host.getConfigBaseFile(), cn.getBaseName() + ".xml");  // cn.getBaseName = /jack
     --> D:\dev\workspace-neno3\tomcat85\conf\Catalina\localhost\jack.xml
 ```
+根据这两个文件是否存在进行业务逻辑处理，其目的是实例化 StandardContext, 当前考虑没有上述两个文件。 代码会进入   
+```
+ protected String contextClass = "org.apache.catalina.core.StandardContext";
+ context = (Context) Class.forName(contextClass).newInstance();
+```
+其中 StandardContext extend ContainerBase, 代表 Host 下一个 project，定义的属性包括：
+```
+/**
+     * The ordered set of ServletContainerInitializers for this web application.
+     */
+    private Map<ServletContainerInitializer,Set<Class<?>>> initializers =
+        new LinkedHashMap<>();
 
+/**
+     * The ServletContext implementation associated with this Context.
+     */
+    protected ApplicationContext context = null;
+
+    @Override
+    public ServletContext getServletContext() {
+
+        if (context == null) {
+            context = new ApplicationContext(this);
+            if (altDDName != null)
+                context.setAttribute(Globals.ALT_DD_ATTR,altDDName);
+        }
+        return (context.getFacade());
+
+    }
+
+/**
+     * Unencoded path for this web application.
+     */
+    private String path = null;
+
+/**
+     * The distributable flag for this web application.
+     */
+    private boolean distributable = false;
+
+
+    /**
+     * The document root for this web application.
+     */
+    private String docBase = null;
+
+/**
+     * The set of filter configurations (and associated filter instances) we
+     * have initialized, keyed by filter name.
+     */
+    private HashMap<String, ApplicationFilterConfig> filterConfigs = new HashMap<>();
+    private HashMap<String, FilterDef> filterDefs = new HashMap<>();
+    private final ContextFilterMaps filterMaps = new ContextFilterMaps();
+/**
+     * The servlet mappings for this web application, keyed by
+     * matching pattern.
+     */
+    private HashMap<String, String> servletMappings = new HashMap<>();
+    
+    private String welcomeFiles[] = new String[0];
+
+/**
+     * 表示一个真实的 servlet
+     * Java class name of the Wrapper class implementation we use.
+     */
+    private String wrapperClassName = StandardWrapper.class.getName();
+    private Class<?> wrapperClass = null;
+
+    private WebResourceRoot resources;
+/**
+     * The Jar scanner to use to search for Jars that might contain
+     * configuration information such as TLDs or web-fragment.xml files.
+     */
+    private JarScanner jarScanner = null;
+/**
+     * The J2EE Server ObjectName this module is deployed on.
+     */
+    private String server = null;
+```
