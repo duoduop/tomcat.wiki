@@ -82,7 +82,9 @@ ucp.path=[file:/D:/dev/workspace/tomcat85/lib/,
     className=org.apache.tomcat.util.descriptor.web.ContextTransaction,
     className=org.apache.catalina.util.StandardSessionIdGenerator,
 ```
-digester 要处理的配置文件为`catalinaBaseFile + "conf/server.xml`"，即:` D:\dev\workspace-neno3\tomcat85\conf\server.xml`
+digester 要处理的配置文件为`catalinaBaseFile + "conf/server.xml`"，即:` D:\dev\workspace-neno3\tomcat85\conf\server.xml`   
+一个典型的 server.xml 配置如下：
+![](https://github.com/duoduop/tomcat/blob/master/docs/pic/server_xml.png)
 
 ### 2.1.1 digester 处理相关 class
 * **StandardServer**
@@ -237,5 +239,9 @@ init 都是通过父类 LifeCycleBase 的 init() 方法实现
         }
     }
 ```
-各自实现具体的 initInternal() 方法   
+各自实现具体的 initInternal() 方法，以 StandardServer 为例，其 init 调用关系如下：
+
+![](https://github.com/duoduop/tomcat/blob/master/docs/pic/server_init_01.png)
+
+
 
