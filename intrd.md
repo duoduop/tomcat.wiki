@@ -759,10 +759,30 @@ xmlCopy = xmlCopy = new File(host.getConfigBaseFile(), cn.getBaseName() + ".xml"
 StandardContext 类代码逻辑比较简单，主要通过 ContainerBase & ContextConfig 类来进行复杂业务逻辑处理   
 ####  setStateInternal(LifecycleState.INITIALIZED, null, false); 
 StandardContext 在 init 后，通过上述逻辑，通知 ContextConfig 做其自身的 init 处理   
-设置如下参数 
-* `defaultContextXml = Constants.DefaultContextXml // conf/context.xml`
-* `defaultContextFile = context.getCatalinaBase()+defaultContextXml`
-         `--> D:\dev\workspace-neno3\tomcat85\conf\context.xml`
-
+* **对 defaultContextFile 进行处理**
+``` 
+defaultContextXml = Constants.DefaultContextXml // conf/context.xml
+defaultContextFile = context.getCatalinaBase()+defaultContextXml // D:\dev\workspace-neno3\tomcat85\conf\context.xml
+```
+默认情况下 conf/context.xml 内容为：
+```
+<Context>
+    <WatchedResource>WEB-INF/web.xml</WatchedResource>
+    <WatchedResource>${catalina.base}/conf/web.xml</WatchedResource>
+</Context>
+```
+对其进行处理
+```
+1. Digester contextDigester = createContextDigester();
+2. contextConfig(contextDigester);
+3. processContextConfig(digester, defaultContextUrl);
+4. digester.setClassLoader(this.getClass().getClassLoader());
+   digester.setUseContextClassLoader(false);
+5. digester.parse(source);
+```
+* **对hostContextFile进行处理**
+```
+File hostContextFile = new File(getHostConfigBase(), Constants.HostContextXml); // D:\dev\workspace-neno3\tomcat85\conf\Catalina\localhost\context.xml.default
+```
 
 
