@@ -31,4 +31,8 @@ ucp.path=[file:/D:/dev/workspace/tomcat85/lib/,
 * CommonClassloader(自定义) 加载 D:/dev/workspace/tomcat85/lib/ 
 * AppClassLoader 加载 D:/dev/workspace/tomcat85/target/classes 及 C:/Users/Tianjie%20Qin/.m2 下对应 jar 包
 * ExtClassLoader 加载 /D:/dev/jdk/jre/lib/ext 
-* 启动类加载器(null代表) 加载JVM启动所需 java class
+* 启动类加载器(null代表) 加载JVM启动所需 java class   
+
+根据配置，同时设置`sharedclassloader、serverclassloader`，默认与 `commonclassloader` 相同  
+
+
