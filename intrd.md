@@ -586,5 +586,35 @@ if (host.getDeployOnStartup())
         deployDirectories(appBase, filteredAppPaths);
     }
 ```
+对于以文件夹方式部署，调用最后一个方法  `deployDirectories(appBase, filteredAppPaths);`，其核心代码如下：
+```
+ExecutorService es = host.getStartStopExecutor();
+        List<Future<?>> results = new ArrayList<>();
+        for (int i = 0; i < files.length; i++) {
+            if (files[i].equalsIgnoreCase("META-INF"))
+                continue;
+            if (files[i].equalsIgnoreCase("WEB-INF"))
+                continue;
+            File dir = new File(appBase, files[i]);
+            if (dir.isDirectory()) {
+                // 这里处理 ROOT目录，处理context 重名，处理已部署等各种case
+                ContextName cn = new ContextName(files[i], false);
+                if (isServiced(cn.getName()) || deploymentExists(cn.getName()))
+                    continue;
+                // 对新部署的项目，在新线程中通过 DeployDirectory 对象来处理
+                results.add(es.submit(new DeployDirectory(this, cn, dir)));
+            }
+        }
+```
 
+DeployDirectory(Hostconfig, cn, dir) 是一个Runnable，其 run() 方法即： hostconfig.deployDirecotry(cn, dir)   
+
+### 2.4.1 hostconfig.deployDirectory(cn, dir) 处理逻辑
+首先，取两个 xml 文件
+```
+xml = new File(dir, Constants.ApplicationContextXml); // "META-INF/context.xml"
+    --> D:\dev\workspace-neno3\tomcat85\webapps\jack\META-INF\context.xml
+xmlCopy = xmlCopy = new File(host.getConfigBaseFile(), cn.getBaseName() + ".xml");  // cn.getBaseName = /jack
+    --> D:\dev\workspace-neno3\tomcat85\conf\Catalina\localhost\jack.xml
+```
 
