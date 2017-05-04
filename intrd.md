@@ -460,7 +460,7 @@ Catalin init 之后，紧接着可以对其进行 start 处理。
 ```
 StandardServer 处理比较简单，主要代码为：  services[i].start();
 ```
-* **StandardService**
+* **StandardService**   
 与init类似，会依次对 `engine、executors[]、mapperListener、connectors[]`进行 start
 
 * **ContainerBase**
@@ -558,7 +558,7 @@ startInternal 代码如下：
 ```   
 在 parent.startInternal 中，处理逻辑与 engine 相同，当前处理的逻辑包括：  
 * `pipeline.start()` 即对 `AccessLogValve`、`ErrorReportValve`、`StandardHostValve`  进行处理
-* setState(LifecycleState.STARTING); 触发 Hostconfig 处理，这里_**当 state=START时，处理见 2.4**_
+* setState(LifecycleState.STARTING); 触发 Hostconfig 处理，这里**当 state=START时，处理见 2.4**
 * threadStart(); 启动后台处理线程
 
 ## 2.4 Hostconfig 真正部署一个 project 流程
