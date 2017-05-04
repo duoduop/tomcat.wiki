@@ -617,7 +617,7 @@ xml = new File(dir, Constants.ApplicationContextXml); // "META-INF/context.xml"
 xmlCopy = xmlCopy = new File(host.getConfigBaseFile(), cn.getBaseName() + ".xml");  // cn.getBaseName = /jack
     --> D:\dev\workspace-neno3\tomcat85\conf\Catalina\localhost\jack.xml
 ```
-根据这两个文件是否存在进行业务逻辑处理，其目的是实例化 StandardContext, 当前考虑没有上述两个文件。 代码会进入   
+根据这两个文件是否存在进行业务逻辑处理，其目的是实例化 StandardContext, 当前考虑没有上述两个文件。 HostConfig代码会进入   
 ```
  protected String contextClass = "org.apache.catalina.core.StandardContext";
  context = (Context) Class.forName(contextClass).newInstance();
@@ -721,5 +721,4 @@ xmlCopy = xmlCopy = new File(host.getConfigBaseFile(), cn.getBaseName() + ".xml"
       protected Context context = null;  // 关联的 Context
       protected String defaultWebXml = null;
    ```
-
 
