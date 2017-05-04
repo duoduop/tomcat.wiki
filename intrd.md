@@ -271,7 +271,80 @@ public Http11NioProtocol() {
         super(new NioEndpoint());
     }
 ```
-因此首先看看 NioEndPoint 实现的功能   
+因此首先看看 NioEndPoint 实现的功能  
+ 
 ![](https://github.com/duoduop/tomcat/blob/master/docs/pic/NioEndpoint.png)
 
+看起来，这是一个典型的 socket server，用来处理 socket 请求。其中：  
+bind() 代码如下：   
+```
+    public void bind() throws Exception {
+        serverSock = ServerSocketChannel.open();
+        socketProperties.setProperties(serverSock.socket());
+        InetSocketAddress addr = (getAddress()!=null?new InetSocketAddress(getAddress(),getPort()):new InetSocketAddress(getPort()));
+        serverSock.socket().bind(addr,getBacklog());
+        serverSock.configureBlocking(true); //mimic APR behavior
+        // Initialize thread count defaults for acceptor, poller
+        if (acceptorThreadCount == 0) {
+            // FIXME: Doesn't seem to work that well with multiple accept threads
+            acceptorThreadCount = 1;
+        }
+        if (pollerThreadCount <= 0) {
+            //minimum one poller thread
+            pollerThreadCount = 1;
+        }
+        setStopLatch(new CountDownLatch(pollerThreadCount));
+        // Initialize SSL if needed
+        initialiseSsl();
+        selectorPool.open();
+    }
+```
+startInternal 代码如下：
+```
+/**
+     * Start the NIO endpoint, creating acceptor, poller threads.
+     */
+    @Override
+    public void startInternal() throws Exception {
+        if (!running) {
+            running = true;
+            paused = false;
 
+            processorCache = new SynchronizedStack<>(SynchronizedStack.DEFAULT_SIZE, socketProperties.getProcessorCache());
+            eventCache = new SynchronizedStack<>(SynchronizedStack.DEFAULT_SIZE, socketProperties.getEventCache());
+            nioChannels = new SynchronizedStack<>(SynchronizedStack.DEFAULT_SIZE, socketProperties.getBufferPool());
+
+            // Create worker collection
+            if ( getExecutor() == null ) {
+                createExecutor();
+            }
+            initializeConnectionLatch();
+
+            // Start poller threads
+            pollers = new Poller[getPollerThreadCount()];
+            for (int i=0; i<pollers.length; i++) {
+                pollers[i] = new Poller();
+                Thread pollerThread = new Thread(pollers[i], getName() + "-ClientPoller-"+i);
+                pollerThread.setPriority(threadPriority);
+                pollerThread.setDaemon(true);
+                pollerThread.start();
+            }
+            startAcceptorThreads();
+        }
+    }
+
+    protected final void startAcceptorThreads() {
+        int count = getAcceptorThreadCount();
+        acceptors = new Acceptor[count];
+
+        for (int i = 0; i < count; i++) {
+            acceptors[i] = createAcceptor();  // new Acceptor();
+            String threadName = getName() + "-Acceptor-" + i;
+            acceptors[i].setThreadName(threadName);
+            Thread t = new Thread(acceptors[i], threadName);
+            t.setPriority(getAcceptorThreadPriority());
+            t.setDaemon(getDaemon());
+            t.start();
+        }
+    }
+```
