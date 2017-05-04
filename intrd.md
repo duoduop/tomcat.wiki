@@ -804,7 +804,27 @@ String docBase = context.getDocBase();  // jack
 然后处理 war, dir 等逻辑，最终  context.setDocBase(docBase); // jack
 
 ### 2.4.3 hostconfig.deployDirectory(cn, dir) 之 StandardContext.start 处理  
-首先看一个类 StandardRoot，其代表对 [Resource](https://tomcat.apache.org/tomcat-8.5-doc/config/resources.html) 的处理。
+进入 StandardContext，其处理步骤如下：
+#### setResources(new StandardRoot(this));
+这里 StandardRoot，其代表对 [Resource](https://tomcat.apache.org/tomcat-8.5-doc/config/resources.html) 的组织。包括：
+```
+// Resources defined by the <PreResource> element in the web application's context.xml. Resources will be searched in the order they were specified.
+allResources.add(preResources);
+// The main resources for the web application - i.e. the WAR or the directory containing the expanded WAR
+allResources.add(mainResources);
+allResources.add(classResources);
+// Resource JARs as defined by the Servlet specification. JARs will be searched in the order they were added to the ResourceRoot.
+allResources.add(jarResources);
+// Resources defined by the <PostResource> element in the web application's context.xml. Resources will be searched in the order they were specified.
+allResources.add(postResources);
+```
+一般用默认 resources 就够了，如WEB项目会找 WEB-INF/classes， WEB-INF/lib 等。
+
+一般情况，得到的 resource 会跟一个 cache 关联，缓存起来。如Catalina:type=WebResourceRoot,host=localhost,context=/jack,name=Cache 
+
+
+
+
 
 
 
