@@ -610,13 +610,14 @@ ExecutorService es = host.getStartStopExecutor();
 DeployDirectory(Hostconfig, cn, dir) 是一个Runnable，其 run() 方法即： hostconfig.deployDirecotry(cn, dir)   
 
 ### 2.4.1 hostconfig.deployDirectory(cn, dir) 处理逻辑
-首先，取两个 xml 文件
+#### 1、取两个 xml 文件
 ```
 xml = new File(dir, Constants.ApplicationContextXml); // "META-INF/context.xml"
     --> D:\dev\workspace-neno3\tomcat85\webapps\jack\META-INF\context.xml
 xmlCopy = xmlCopy = new File(host.getConfigBaseFile(), cn.getBaseName() + ".xml");  // cn.getBaseName = /jack
     --> D:\dev\workspace-neno3\tomcat85\conf\Catalina\localhost\jack.xml
 ```
+#### 2. 实例化 StandardContext
 根据这两个文件是否存在进行业务逻辑处理，其目的是实例化 StandardContext, 当前考虑没有上述两个文件。 HostConfig代码会进入   
 ```
  protected String contextClass = "org.apache.catalina.core.StandardContext";
@@ -696,16 +697,33 @@ xmlCopy = xmlCopy = new File(host.getConfigBaseFile(), cn.getBaseName() + ".xml"
      */
     private String server = null;
 ```
-可以看到，上述很多属性跟 web.xml 对应上。  接下来 HostConfig 代码会进入：
+可以看到，上述很多属性跟 web.xml 对应上
+#### 3. 实例化 ContextConfig  implements LifecycleListener
 ```
 /**
      * The Java class name of the default context configuration class
      * for deployed web applications.
      */
-    private String configClass = "org.apache.catalina.startup.ContextConfig";
+    private String configClass = "org.apache.catalina.startup.ContextConfig"; 
 
     Class<?> clazz = Class.forName(host.getConfigClass());
     LifecycleListener listener = (LifecycleListener) clazz.newInstance();
+```
+也就是对 `ContextConfig implements LifecycleListener`  实例化的过程
+* 根据 org/apache/catalina/startup/Authenticators.properties 加载 authenticators
+* 相关属性包括
+   ```
+      protected Context context = null;  // 关联的 Context
+      protected String defaultWebXml = null;
+  
+    // Map of ServletContainerInitializer to classes they expressed interest in.
+    protected final Map<ServletContainerInitializer, Set<Class<?>>> initializerClassMap = new LinkedHashMap<>();
+
+    // Map of Types to ServletContainerInitializer that are interested in those types.
+    protected final Map<Class<?>, Set<ServletContainerInitializer>> typeInitializerMap = new HashMap<>();
+   ```
+#### 4. 设置 StandardContext
+```
     context.addLifecycleListener(listener);
 
     context.setName(cn.getName());
@@ -714,11 +732,5 @@ xmlCopy = xmlCopy = new File(host.getConfigBaseFile(), cn.getBaseName() + ".xml"
     context.setDocBase(cn.getBaseName());
     host.addChild(context);
 ```
-首先是对 ContextConfig 实例化的过程   
-1. 根据 org/apache/catalina/startup/Authenticators.properties 加载 authenticators
-2. 相关属性包括
-   ```
-      protected Context context = null;  // 关联的 Context
-      protected String defaultWebXml = null;
-   ```
+
 
