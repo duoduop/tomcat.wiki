@@ -732,5 +732,26 @@ xmlCopy = xmlCopy = new File(host.getConfigBaseFile(), cn.getBaseName() + ".xml"
     context.setDocBase(cn.getBaseName()); // jack
     host.addChild(context);  // 在 StandardHost 中加入 StandardContext， 新开线程对 StandardContext 处理
 ```
+上述， StandardContext 里有 ContextConfig linstener，因此每次 context 状态变化，都会触发 ContextConfig 做出响应处理
+```
+// Process the event that has occurred
+        if (event.getType().equals(Lifecycle.CONFIGURE_START_EVENT)) {
+            configureStart();
+        } else if (event.getType().equals(Lifecycle.BEFORE_START_EVENT)) {
+            beforeStart();
+        } else if (event.getType().equals(Lifecycle.AFTER_START_EVENT)) {
+            // Restore docBase for management tools
+            if (originalDocBase != null) {
+                context.setDocBase(originalDocBase);
+            }
+        } else if (event.getType().equals(Lifecycle.CONFIGURE_STOP_EVENT)) {
+            configureStop();
+        } else if (event.getType().equals(Lifecycle.AFTER_INIT_EVENT)) {
+            init();
+        } else if (event.getType().equals(Lifecycle.AFTER_DESTROY_EVENT)) {
+            destroy();
+        }
+```
+
 
 
