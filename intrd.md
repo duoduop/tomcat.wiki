@@ -437,9 +437,67 @@ public void setExecutor(Executor executor) {
 
 ## 2.2 start() 处理
 Catalin init 之后，紧接着可以对其进行 start 处理。
+
 ![](https://github.com/duoduop/tomcat/blob/master/docs/pic/server_start_child_start.png)
 * **StandardServer**
 ```
 StandardServer 处理比较简单，主要代码为：  services[i].start();
 ```
 * **StandardService**
+与init类似，会依次对 `engine、executors[]、mapperListener、connectors[]`进行 start
+
+* **ContainerBase**
+```
+protected synchronized void startInternal() throws LifecycleException {
+
+        // Start our subordinate components, if any
+        logger = null;
+        getLogger();
+        Cluster cluster = getClusterInternal();
+        if (cluster instanceof Lifecycle) {
+            ((Lifecycle) cluster).start();
+        }
+        Realm realm = getRealmInternal();
+        if (realm instanceof Lifecycle) {
+            ((Lifecycle) realm).start();
+        }
+
+        // Start our child containers, if any
+        Container children[] = findChildren();
+        List<Future<Void>> results = new ArrayList<>();
+        // 对子元素，在新的线程，调用 StartChild(child).call 方法来 start 所有 child 对象
+        for (int i = 0; i < children.length; i++) {
+            results.add(startStopExecutor.submit(new StartChild(children[i])));
+        }
+
+        boolean fail = false;
+        for (Future<Void> result : results) {
+            try {
+                result.get();
+            } catch (Exception e) {
+                log.error(sm.getString("containerBase.threadedStartFailed"), e);
+                fail = true;
+            }
+
+        }
+        if (fail) {
+            throw new LifecycleException(
+                    sm.getString("containerBase.threadedStartFailed"));
+        }
+
+        // Start the Valves in our pipeline (including the basic), if any
+        if (pipeline instanceof Lifecycle)
+            ((Lifecycle) pipeline).start();
+
+
+        setState(LifecycleState.STARTING);
+
+        // Start our thread
+        threadStart();
+
+    }
+```
+* **StandardEngine**
+StandardEngine 继承了 ContainerBase,其 start 方法，主要调用父类 startInternal  
+对 StandardEngine ，其 start 方法主要在新的线程里对 StandardHost 进行 start 处理  
+
