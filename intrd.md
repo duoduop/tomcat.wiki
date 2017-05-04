@@ -453,15 +453,19 @@ protected synchronized void startInternal() throws LifecycleException {
         // Start our subordinate components, if any
         logger = null;
         getLogger();
+
+        // 处理 Cluster 逻辑
         Cluster cluster = getClusterInternal();
         if (cluster instanceof Lifecycle) {
             ((Lifecycle) cluster).start();
         }
+        // 处理 Realm 逻辑
         Realm realm = getRealmInternal();
         if (realm instanceof Lifecycle) {
             ((Lifecycle) realm).start();
         }
-
+         
+        // 处理 child 逻辑，在新线程打开
         // Start our child containers, if any
         Container children[] = findChildren();
         List<Future<Void>> results = new ArrayList<>();
@@ -484,7 +488,8 @@ protected synchronized void startInternal() throws LifecycleException {
             throw new LifecycleException(
                     sm.getString("containerBase.threadedStartFailed"));
         }
-
+        
+        // 处理 pipeline 逻辑，即 Valve 链
         // Start the Valves in our pipeline (including the basic), if any
         if (pipeline instanceof Lifecycle)
             ((Lifecycle) pipeline).start();
@@ -501,7 +506,7 @@ protected synchronized void startInternal() throws LifecycleException {
 StandardEngine 继承了 ContainerBase,其 start 方法，主要调用父类 startInternal  
 对 StandardEngine ，其 start 方法主要在新的线程里对 StandardHost 进行 start 处理  
 
-* **StandardHost** 
+* **StandardHost**   
 由前术所知， StandardHost 是在新的线程打开，因此其 state = LifecycleState.NEW, 需要走 init、start 流程, init 流程比较简单，调用父类 ContainerBase.initInteral 初始化线程池，供以后处理 child 用   
 startInternal 代码如下：
 ```
@@ -533,6 +538,10 @@ startInternal 代码如下：
         // 调用 ContainerBase 的 startInternal 统一处理逻辑
         super.startInternal();
     }
-```
+```   
+在 parent.startInternal 中，处理逻辑与 engine 相同，当前处理的逻辑包括：  
+* `pipeline.start()` 即对 `AccessLogValve`、`ErrorReportValve`、`StandardHostValve`  进行处理
+* setState(LifecycleState.STARTING); 触发 Hostconfig 处理
+* threadStart(); 启动后台处理线程
 
 
