@@ -753,5 +753,16 @@ xmlCopy = xmlCopy = new File(host.getConfigBaseFile(), cn.getBaseName() + ".xml"
         }
 ```
 
+### 2.4.2 hostconfig.deployDirectory(cn, dir) 之 StandardContext 处理    
+经过 2.4.1 处理后， deploy 进入对 StandardContext & ContextConfig 处理流程   
+因为是在新的线程进行，因此 StandardContext 还是需要 init、start 等流程处理     
+StandardContext 类代码逻辑比较简单，主要通过 ContainerBase & ContextConfig 类来进行复杂业务逻辑处理   
+####  setStateInternal(LifecycleState.INITIALIZED, null, false); 
+StandardContext 在 init 后，通过上述逻辑，通知 ContextConfig 做其自身的 init 处理   
+设置如下参数 
+* `defaultContextXml = Constants.DefaultContextXml // conf/context.xml`
+* `defaultContextFile = context.getCatalinaBase()+defaultContextXml`
+         `--> D:\dev\workspace-neno3\tomcat85\conf\context.xml`
+
 
 
