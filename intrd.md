@@ -123,6 +123,27 @@ public StandardServer() {
         return (ClassLoader.getSystemClassLoader());
     }
 ```
+* **Connector**
+```
+public Connector(String protocol) {
+        setProtocol(protocol); // HTTP/1.1
+        // Instantiate protocol handler
+        ProtocolHandler p = null;
+        try {
+            Class<?> clazz = Class.forName(protocolHandlerClassName);
+            p = (ProtocolHandler) clazz.newInstance(); // org.apache.coyote.http11.Http11NioProtocol
+        } catch (Exception e) {
+            log.error(sm.getString("coyoteConnector.protocolHandlerInstantiationFailed"), e);
+        } finally {
+            this.protocolHandler = p;
+        }
+
+        if (!Globals.STRICT_SERVLET_COMPLIANCE) {
+            URIEncoding = "UTF-8";
+            URIEncodingLower = URIEncoding.toLowerCase(Locale.ENGLISH);
+        }
+    }
+```
 * **ContainerBase**
 ```
 protected final HashMap<String, Container> children = new HashMap<>();
@@ -242,6 +263,9 @@ init 都是通过父类 LifeCycleBase 的 init() 方法实现
 各自实现具体的 initInternal() 方法，以 StandardServer 为例，其 init 调用关系如下：
 
 ![](https://github.com/duoduop/tomcat/blob/master/docs/pic/server_init_01.png)
+
+## 2.2 Connector 实例化处理
+server init 时，根据 server.xml 配置， 找到对应 protocol，如： "HTTP/1.1" 对应 `org.apache.coyote.http11.Http11NioProtocol`，因此对 connector 的实例化，即对该 protocol 实例化
 
 
 
