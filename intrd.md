@@ -285,7 +285,8 @@ protected void initInternal() throws LifecycleException {
         // Initialize mapper listener
         mapperListener.init();
 
-        // Initialize our defined Connectors 对应 connector init，也就是这里最终对调用 endpoint 的 bind() 方法
+        // 对应 connector init，也就是这里最终对调用 endpoint 的 bind() 方法
+        // Initialize our defined Connectors 
         synchronized (connectorsLock) {
             for (Connector connector : connectors) {
                 try {
@@ -433,3 +434,5 @@ public void setExecutor(Executor executor) {
    2. 创建 Poller & Acceptor 对象，在其 run 方法中，通过 while(true) 循环，监听网络请求
 * Http11NioProtocol 包装 NioEndpoint 对象，主要通过 get/set 方法，设置其参数
 * Digester 处理XML时，根据配置信息，调用 Http11NioProtocol, 设置其相关属性，也就是对 endpoint 相关属性进行设置
+
+## 2.2 start() 处理
