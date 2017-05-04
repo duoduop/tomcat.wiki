@@ -40,6 +40,6 @@ ucp.path=[file:/D:/dev/workspace/tomcat85/lib/,
 
 根据配置，同时设置`catalinaLoader、sharedLoader`，默认与 `commonclassloader` 相同  
 
-##1.2 设置 classloader
+## 1.2 设置 classloader
 * 在 `Bootstrap` 中  Thread.currentThread().setContextClassLoader(**catalinaLoader**);
 * 通过 bootstrap 实例化一个 `Catalina `对象，并 setParentClassLoader(**sharedLoader**)
