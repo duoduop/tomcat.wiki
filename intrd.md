@@ -13,18 +13,22 @@ shared.loader=
 ```
 java.net.URLClassLoader@2a3046da
         sun.misc.Launcher$AppClassLoader@14dad5dc 
-                _sun__.misc.Launcher$ExtClassLoader@3f102e87_
-                         _**null**_
-                _ucp.path= [file:/D:/dev/jdk/jre/lib/ext/access-bridge-64.jar,_
-                              _……_
-                            _file:/D:/dev/jdk/jre/lib/ext/zipfs.jar]_
+                sun.misc.Launcher$ExtClassLoader@3f102e87
+                         null
+                ucp.path= [file:/D:/dev/jdk/jre/lib/ext/access-bridge-64.jar,
+                              ……
+                            file:/D:/dev/jdk/jre/lib/ext/zipfs.jar]
         ucp.path= [file:/D:/dev/workspace/tomcat85/target/classes/,
-          file:/C:/Users/Tianjie%20Qin/.m2/repository/org/apache/ant/ant/1.7.0/ant-1.7.0.jar,
-……
-file:/C:/Users/Tianjie%20Qin/.m2/repository/org/eclipse/jdt/core/compiler/ecj/4.6.1/ecj-4.6.1.jar]
+                   file:/C:/Users/Tianjie%20Qin/.m2/repository/org/apache/ant/ant/1.7.0/ant-1.7.0.jar,
+                    ……
+                   file:/C:/Users/Tianjie%20Qin/.m2/repository/org/eclipse/jdt/core/compiler/ecj/4.6.1/ecj-4.6.1.jar]
 ucp.path=[file:/D:/dev/workspace/tomcat85/lib/, 
-file:/D:/dev/workspace/tomcat85/lib/annotations-api.jar, 
-……
-file:/D:/dev/workspace/tomcat85/lib/websocket-api.jar]
-
+          file:/D:/dev/workspace/tomcat85/lib/annotations-api.jar, 
+             ……
+          file:/D:/dev/workspace/tomcat85/lib/websocket-api.jar]
 ```
+上述代码也可以看到，每个 classload 加载的资源路径：
+* CommonClassloader(自定义) 加载 D:/dev/workspace/tomcat85/lib/ 
+* AppClassLoader 加载 D:/dev/workspace/tomcat85/target/classes 及 C:/Users/Tianjie%20Qin/.m2 下对应 jar 包
+* ExtClassLoader 加载 /D:/dev/jdk/jre/lib/ext 
+* 启动类加载器(null代表) 加载JVM启动所需 java class
