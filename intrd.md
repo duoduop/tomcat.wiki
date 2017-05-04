@@ -142,6 +142,16 @@ protected ThreadPoolExecutor startStopExecutor;
             addChildInternal(child);
         }
     }
+
+@Override
+    public void addContainerListener(ContainerListener listener) {
+        listeners.add(listener);
+    }
+
+ @Override
+    public void backgroundProcess() {
+      ....
+    }
 ```
 * **StandardEngine extends ContainerBase**
 ```
@@ -173,3 +183,30 @@ private Service service = null;
         return (ClassLoader.getSystemClassLoader());
     }
 ```
+* **StandardHost extends ContainerBase**
+```
+public StandardHost() {
+
+        super();
+        pipeline.setBasic(new StandardHostValve());
+
+    }
+
+/**
+     * The application root for this Host.
+     */
+    private String appBase = "webapps";
+    private volatile File appBaseFile = null;
+
+/**
+     * The Java class name of the default context configuration class for deployed web applications.
+     */
+    private String configClass = "org.apache.catalina.startup.ContextConfig";
+
+
+    /**
+     * The Java class name of the default Context implementation class for deployed web applications.
+     */
+    private String contextClass = "org.apache.catalina.core.StandardContext";
+```
+即： 上述实例化了 `StandardServer、StandardService、StandardEngine、StandardHost`，并set/add 了相关关系。
