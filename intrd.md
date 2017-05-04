@@ -1,4 +1,4 @@
-# 一、Main 函数 org.apache.catalina.startup.Bootstrap
+# 一、入口：org.apache.catalina.startup.Bootstrap
 根据 static 代码块确定环境信息：
 * catalina.home: D:\dev\workspace\tomcat85
 * catalina.base: D:\dev\workspace\tomcat85    
@@ -237,3 +237,5 @@ init 都是通过父类 LifeCycleBase 的 init() 方法实现
         }
     }
 ```
+各自实现具体的 initInternal() 方法   
+
