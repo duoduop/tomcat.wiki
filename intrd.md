@@ -24,9 +24,9 @@ java.net.URLClassLoader@2a3046da
                               ……
                             file:/D:/dev/jdk/jre/lib/ext/zipfs.jar]
         ucp.path= [file:/D:/dev/workspace/tomcat85/target/classes/,
-                   file:/C:/Users/Tianjie%20Qin/.m2/repository/org/apache/ant/ant/1.7.0/ant-1.7.0.jar,
+                   file:/C:/Users/jack/.m2/repository/org/apache/ant/ant/1.7.0/ant-1.7.0.jar,
                     ……
-                   file:/C:/Users/Tianjie%20Qin/.m2/repository/org/eclipse/jdt/core/compiler/ecj/4.6.1/ecj-4.6.1.jar]
+                   file:/C:/Users/jack/.m2/repository/org/eclipse/jdt/core/compiler/ecj/4.6.1/ecj-4.6.1.jar]
 ucp.path=[file:/D:/dev/workspace/tomcat85/lib/, 
           file:/D:/dev/workspace/tomcat85/lib/annotations-api.jar, 
              ……
@@ -123,7 +123,7 @@ public StandardServer() {
         return (ClassLoader.getSystemClassLoader());
     }
 ```
-* **Connector**
+* **Connector 具体处理流程见 2.2**
 ```
 public Connector(String protocol) {
         setProtocol(protocol); // HTTP/1.1
@@ -266,6 +266,12 @@ init 都是通过父类 LifeCycleBase 的 init() 方法实现
 
 ## 2.2 Connector 实例化处理
 server init 时，根据 server.xml 配置， 找到对应 protocol，如： "HTTP/1.1" 对应 `org.apache.coyote.http11.Http11NioProtocol`，因此对 connector 的实例化，即对该 protocol 实例化
-
+```
+public Http11NioProtocol() {
+        super(new NioEndpoint());
+    }
+```
+因此首先看看 NioEndPoint 实现的功能   
+![](https://github.com/duoduop/tomcat/blob/master/docs/pic/NioEndpoint.png)
 
 
