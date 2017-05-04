@@ -822,6 +822,53 @@ allResources.add(postResources);
 
 一般情况，得到的 resource 会跟一个 cache 关联，缓存起来。如Catalina:type=WebResourceRoot,host=localhost,context=/jack,name=Cache 
 
+默认情况下 mainResources 资源位置
+```
+protected WebResourceSet createMainResourceSet() {
+        String docBase = context.getDocBase();
+
+        WebResourceSet mainResourceSet;
+        if (docBase == null) {
+            mainResourceSet = new EmptyResourceSet(this);
+        } else {
+            File f = new File(docBase);
+            if (!f.isAbsolute()) {
+                f = new File(((Host)context.getParent()).getAppBaseFile(), f.getPath());
+            }
+            if (f.isDirectory()) {
+                // base = D:\dev\workspace-neno3\tomcat85\webapps\jack
+                // webAppMount = ""
+                mainResourceSet = new DirResourceSet(this, "/", f.getAbsolutePath(), "/");
+            } else if(f.isFile() && docBase.endsWith(".war")) {
+                mainResourceSet = new WarResourceSet(this, "/", f.getAbsolutePath());
+            } else {
+                throw new IllegalArgumentException(
+                        sm.getString("standardRoot.startInvalidMain",
+                                f.getAbsolutePath()));
+            }
+        }
+
+        return mainResourceSet;
+    }
+```
+#### StandardRoot 对  allResources 处理
+* **设置 Manifest**  
+```
+if not classResources {
+   if (getWebAppMount().equals("")) {
+            // Look for a manifest --> D:\dev\workspace-neno3\tomcat85\webapps\jack\META-INF\MANIFEST.MF
+            File mf = file("META-INF/MANIFEST.MF", true);
+            if (mf != null && mf.isFile()) {
+                try (FileInputStream fis = new FileInputStream(mf)) {
+                    setManifest(new Manifest(fis));
+                } catch (IOException e) {
+                    log.warn(sm.getString("dirResourceSet.manifestFail", mf.getAbsolutePath()), e);
+                }
+            }
+        }
+}
+```
+
 
 
 
