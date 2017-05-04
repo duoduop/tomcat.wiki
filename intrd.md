@@ -48,42 +48,56 @@ ucp.path=[file:/D:/dev/workspace/tomcat85/lib/,
 ## 2.1 load() 处理
 通过 Digester digester = createStartDigester(); 创建 xml 解析对象 digester，主要处理下述 class
 ```
-        Line 2:     className=org.apache.catalina.core.StandardServer,
-	Line 10:     className=org.apache.catalina.deploy.NamingResourcesImpl,
-	Line 26:     className=org.apache.catalina.core.StandardService,
-	Line 42:     className=org.apache.catalina.core.StandardThreadExecutor,
-	Line 53:     className=org.apache.tomcat.util.net.SSLHostConfig,
-	Line 80:     className=org.apache.tomcat.util.descriptor.web.ContextEjb,
-	Line 86:     className=org.apache.tomcat.util.descriptor.web.ContextEnvironment,
-	Line 94:     className=org.apache.tomcat.util.descriptor.web.ContextLocalEjb,
-	Line 100:     className=org.apache.tomcat.util.descriptor.web.ContextResource,
-	Line 106:     className=org.apache.tomcat.util.descriptor.web.ContextResourceEnvRef,
-	Line 112:     className=org.apache.tomcat.util.descriptor.web.ContextService,
-	Line 118:     className=org.apache.tomcat.util.descriptor.web.ContextTransaction,
-	Line 124:     className=org.apache.catalina.core.StandardEngine,
-	Line 129:     className=org.apache.catalina.startup.EngineConfig
-	Line 254:     className=org.apache.catalina.core.StandardHost,
-	Line 259: 	className=org.apache.catalina.startup.HostConfig : hostConfigClass
-	Line 390:     className=org.apache.catalina.core.StandardContext,
-	Line 395: 	className=org.apache.catalina.startup.ContextConfig: configClass: 
-	Line 408:     className=org.apache.catalina.loader.WebappLoader,
-	Line 416:     className=org.apache.catalina.session.StandardManager,
-	Line 432:     className=org.apache.catalina.util.StandardSessionIdGenerator,
-	Line 440:     className=org.apache.tomcat.util.descriptor.web.ApplicationParameter,
-	Line 544:     className=org.apache.catalina.webresources.StandardRoot,
-	Line 576:     className=org.apache.tomcat.util.descriptor.web.ContextResourceLink,
-	Line 610:     className=org.apache.tomcat.util.scan.StandardJarScanner,
-	Line 618:     className=org.apache.tomcat.util.scan.StandardJarScanFilter,
-	Line 626:     className=org.apache.tomcat.util.http.Rfc6265CookieProcessor,
-	Line 642:     className=org.apache.catalina.util.StandardSessionIdGenerator,
-	Line 762:     className=org.apache.tomcat.util.descriptor.web.ContextEjb,
-	Line 768:     className=org.apache.tomcat.util.descriptor.web.ContextEnvironment,
-	Line 776:     className=org.apache.tomcat.util.descriptor.web.ContextLocalEjb,
-	Line 782:     className=org.apache.tomcat.util.descriptor.web.ContextResource,
-	Line 788:     className=org.apache.tomcat.util.descriptor.web.ContextResourceEnvRef,
-	Line 794:     className=org.apache.tomcat.util.descriptor.web.ContextService,
-	Line 800:     className=org.apache.tomcat.util.descriptor.web.ContextTransaction,
-	Line 814:     className=org.apache.catalina.util.StandardSessionIdGenerator,
+className=org.apache.catalina.core.StandardServer,
+className=org.apache.catalina.deploy.NamingResourcesImpl,
+className=org.apache.catalina.core.StandardService,
+className=org.apache.catalina.core.StandardThreadExecutor,
+className=org.apache.tomcat.util.net.SSLHostConfig,
+className=org.apache.tomcat.util.descriptor.web.ContextEjb,
+className=org.apache.tomcat.util.descriptor.web.ContextEnvironment,
+className=org.apache.tomcat.util.descriptor.web.ContextLocalEjb,
+className=org.apache.tomcat.util.descriptor.web.ContextResource,
+className=org.apache.tomcat.util.descriptor.web.ContextResourceEnvRef,
+className=org.apache.tomcat.util.descriptor.web.ContextService,
+className=org.apache.tomcat.util.descriptor.web.ContextTransaction,
+className=org.apache.catalina.core.StandardEngine,
+className=org.apache.catalina.startup.EngineConfig
+className=org.apache.catalina.core.StandardHost,
+className=org.apache.catalina.startup.HostConfig : hostConfigClass
+className=org.apache.catalina.core.StandardContext,
+className=org.apache.catalina.startup.ContextConfig: configClass: 
+className=org.apache.catalina.loader.WebappLoader,
+className=org.apache.catalina.session.StandardManager,
+className=org.apache.catalina.util.StandardSessionIdGenerator,
+className=org.apache.tomcat.util.descriptor.web.ApplicationParameter,
+className=org.apache.catalina.webresources.StandardRoot,
+className=org.apache.tomcat.util.descriptor.web.ContextResourceLink,
+className=org.apache.tomcat.util.scan.StandardJarScanner,
+className=org.apache.tomcat.util.scan.StandardJarScanFilter,
+className=org.apache.tomcat.util.http.Rfc6265CookieProcessor,
+className=org.apache.catalina.util.StandardSessionIdGenerator,
+className=org.apache.tomcat.util.descriptor.web.ContextEjb,
+className=org.apache.tomcat.util.descriptor.web.ContextEnvironment,
+className=org.apache.tomcat.util.descriptor.web.ContextLocalEjb,
+className=org.apache.tomcat.util.descriptor.web.ContextResource,
+className=org.apache.tomcat.util.descriptor.web.ContextResourceEnvRef,
+className=org.apache.tomcat.util.descriptor.web.ContextService,
+className=org.apache.tomcat.util.descriptor.web.ContextTransaction,
+className=org.apache.catalina.util.StandardSessionIdGenerator,
+```
+Tips: 如下修改源码，可得到上述数据.   
+通过在 LifecycleListenerRule 增加 toString() 方法   
+```
+public String toString() {
+    	return "className=" + listenerClass + " : " + attributeName + " : " + super.toString();
+    }
+```
+在 Catalina.createStartDigester()  return 前添加
+```
+        List<Rule> rules = digester.getRules().rules();
+        for (Rule rule : rules) {
+        	System.out.println(rule.toString());
+        }
 ```
 digester 要处理的配置文件为`catalinaBaseFile + "conf/server.xml`"，即:` D:\dev\workspace-neno3\tomcat85\conf\server.xml`   
 一个典型的 server.xml 配置如下：
