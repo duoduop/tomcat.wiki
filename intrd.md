@@ -264,6 +264,44 @@ init 都是通过父类 LifeCycleBase 的 init() 方法实现
 
 ![](https://github.com/duoduop/tomcat/blob/master/docs/pic/server_init_01.png)
 
+重点看一下 StandardService 的 initInternal 方法，其代码如下：
+```
+protected void initInternal() throws LifecycleException {
+
+        super.initInternal();
+        // container 即 engine 先 init
+        if (engine != null) {
+            engine.init();
+        }
+
+        // Initialize any Executors 如果定义了 executor，则 init 之
+        for (Executor executor : findExecutors()) {
+            if (executor instanceof JmxEnabled) {
+                ((JmxEnabled) executor).setDomain(getDomain());
+            }
+            executor.init();
+        }
+
+        // Initialize mapper listener
+        mapperListener.init();
+
+        // Initialize our defined Connectors 对应 connector init，也就是这里最终对调用 endpoint 的 bind() 方法
+        synchronized (connectorsLock) {
+            for (Connector connector : connectors) {
+                try {
+                    connector.init();
+                } catch (Exception e) {
+                    String message = sm.getString(
+                            "standardService.connector.initFailed", connector);
+                    log.error(message, e);
+
+                    if (Boolean.getBoolean("org.apache.catalina.startup.EXIT_ON_INIT_FAILURE"))
+                        throw new LifecycleException(message);
+                }
+            }
+        }
+    }
+```
 ## 2.2 Connector 实例化处理
 server init 时，根据 server.xml 配置， 找到对应 protocol，如： "HTTP/1.1" 对应 `org.apache.coyote.http11.Http11NioProtocol`，因此对 connector 的实例化，即对该 protocol 实例化
 ```
