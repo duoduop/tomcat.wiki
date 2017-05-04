@@ -436,3 +436,10 @@ public void setExecutor(Executor executor) {
 * Digester 处理XML时，根据配置信息，调用 Http11NioProtocol, 设置其相关属性，也就是对 endpoint 相关属性进行设置
 
 ## 2.2 start() 处理
+Catalin init 之后，紧接着可以对其进行 start 处理。
+![](https://github.com/duoduop/tomcat/blob/master/docs/pic/server_start_child_start.png)
+* **StandardServer**
+```
+StandardServer 处理比较简单，主要代码为：  services[i].start();
+```
+* **StandardService**
