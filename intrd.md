@@ -348,3 +348,4 @@ startInternal 代码如下：
         }
     }
 ```
+总结一下： NioEndpoint 通过 bind 来初始化 server 配置，通过 startInternal 方法创建 Poller & Acceptor 对象，用于监听 socket 请求并处理对应 SelectedKey.  在 `AbstractEndpoint `中，定义了 connect 的各种参数及 set/get 方法,如: address、backlog、keepAliveTimeout 等。
