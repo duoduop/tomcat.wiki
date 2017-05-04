@@ -497,7 +497,42 @@ protected synchronized void startInternal() throws LifecycleException {
 
     }
 ```
-* **StandardEngine**
+* **StandardEngine**   
 StandardEngine 继承了 ContainerBase,其 start 方法，主要调用父类 startInternal  
 对 StandardEngine ，其 start 方法主要在新的线程里对 StandardHost 进行 start 处理  
+
+* **StandardHost** 
+由前术所知， StandardHost 是在新的线程打开，因此其 state = LifecycleState.NEW, 需要走 init、start 流程, init 流程比较简单，调用父类 ContainerBase.initInteral 初始化线程池，供以后处理 child 用   
+startInternal 代码如下：
+```
+@Override
+    protected synchronized void startInternal() throws LifecycleException {
+        // Set error report valve
+        // 获取 ErrorReportValveClass 名
+        String errorValve = getErrorReportValveClass();
+        // 如配置了 errorValve，则查看 pipeline 是否设置该 valve，如果没有，则实例化一个对象，并放到 pipeline 中去
+        if ((errorValve != null) && (!errorValve.equals(""))) {
+            try {
+                boolean found = false;
+                Valve[] valves = getPipeline().getValves();
+                for (Valve valve : valves) {
+                    if (errorValve.equals(valve.getClass().getName())) {
+                        found = true;
+                        break;
+                    }
+                }
+                if(!found) {
+                    Valve valve = (Valve) Class.forName(errorValve).newInstance();
+                    getPipeline().addValve(valve);
+                }
+            } catch (Throwable t) {
+                ExceptionUtils.handleThrowable(t);
+                log.error(sm.getString("standardHost.invalidErrorReportValveClass",errorValve), t);
+            }
+        }
+        // 调用 ContainerBase 的 startInternal 统一处理逻辑
+        super.startInternal();
+    }
+```
+
 
