@@ -210,3 +210,30 @@ public StandardHost() {
     private String contextClass = "org.apache.catalina.core.StandardContext";
 ```
 即： 上述实例化了 `StandardServer、StandardService、StandardEngine、StandardHost`，并set/add 了相关关系。
+### 2.1.2 初始化 Server 相关属性
+```
+getServer().setCatalina(this);
+getServer().setCatalinaHome(Bootstrap.getCatalinaHomeFile());
+getServer().setCatalinaBase(Bootstrap.getCatalinaBaseFile());
+```
+### 2.1.3 getServer().init();
+init 都是通过父类 LifeCycleBase 的 init() 方法实现
+```
+    @Override
+    public final synchronized void init() throws LifecycleException {
+        if (!state.equals(LifecycleState.NEW)) {
+            invalidTransition(Lifecycle.BEFORE_INIT_EVENT);
+        }
+
+        try {
+            setStateInternal(LifecycleState.INITIALIZING, null, false);
+            initInternal();
+            setStateInternal(LifecycleState.INITIALIZED, null, false);
+        } catch (Throwable t) {
+            ExceptionUtils.handleThrowable(t);
+            setStateInternal(LifecycleState.FAILED, null, false);
+            throw new LifecycleException(
+                    sm.getString("lifecycleBase.initFail",toString()), t);
+        }
+    }
+```
