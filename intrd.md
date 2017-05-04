@@ -1,4 +1,4 @@
-# 一、入口: Main 函数 org.apache.catalina.startup.Bootstrap
+# 一、Main 函数 org.apache.catalina.startup.Bootstrap
 根据 static 代码块确定环境信息：
 * catalina.home: D:\dev\workspace\tomcat85
 * catalina.base: D:\dev\workspace\tomcat85    
@@ -43,3 +43,133 @@ ucp.path=[file:/D:/dev/workspace/tomcat85/lib/,
 ## 1.2 设置 classloader
 * 在 `Bootstrap` 中  Thread.currentThread().setContextClassLoader(**catalinaLoader**);
 * 通过 bootstrap 实例化一个 `Catalina `对象，并 setParentClassLoader(**sharedLoader**)
+
+# 二、 Catalina 处理
+## 2.1 load() 处理
+通过 Digester digester = createStartDigester(); 创建 xml 解析对象 digester，主要处理下述 class
+```
+    className=org.apache.catalina.core.StandardServer,
+    className=org.apache.catalina.deploy.NamingResourcesImpl,
+    className=org.apache.catalina.core.StandardService,
+    className=org.apache.catalina.core.StandardThreadExecutor,
+    className=org.apache.tomcat.util.net.SSLHostConfig,
+    className=org.apache.tomcat.util.descriptor.web.ContextEjb,
+    className=org.apache.tomcat.util.descriptor.web.ContextEnvironment,
+    className=org.apache.tomcat.util.descriptor.web.ContextLocalEjb,
+    className=org.apache.tomcat.util.descriptor.web.ContextResource,
+    className=org.apache.tomcat.util.descriptor.web.ContextResourceEnvRef,
+    className=org.apache.tomcat.util.descriptor.web.ContextService,
+    className=org.apache.tomcat.util.descriptor.web.ContextTransaction,
+    className=org.apache.catalina.core.StandardEngine,
+    className=org.apache.catalina.core.StandardHost,
+    className=org.apache.catalina.core.StandardContext,
+    className=org.apache.catalina.loader.WebappLoader,
+    className=org.apache.catalina.session.StandardManager,
+    className=org.apache.catalina.util.StandardSessionIdGenerator,
+    className=org.apache.tomcat.util.descriptor.web.ApplicationParameter,
+    className=org.apache.catalina.webresources.StandardRoot,
+    className=org.apache.tomcat.util.descriptor.web.ContextResourceLink,
+    className=org.apache.tomcat.util.scan.StandardJarScanner,
+    className=org.apache.tomcat.util.scan.StandardJarScanFilter,
+    className=org.apache.tomcat.util.http.Rfc6265CookieProcessor,
+    className=org.apache.catalina.util.StandardSessionIdGenerator,
+    className=org.apache.tomcat.util.descriptor.web.ContextEjb,
+    className=org.apache.tomcat.util.descriptor.web.ContextEnvironment,
+    className=org.apache.tomcat.util.descriptor.web.ContextLocalEjb,
+    className=org.apache.tomcat.util.descriptor.web.ContextResource,
+    className=org.apache.tomcat.util.descriptor.web.ContextResourceEnvRef,
+    className=org.apache.tomcat.util.descriptor.web.ContextService,
+    className=org.apache.tomcat.util.descriptor.web.ContextTransaction,
+    className=org.apache.catalina.util.StandardSessionIdGenerator,
+```
+digester 要处理的配置文件为`catalinaBaseFile + "conf/server.xml`"，即:` D:\dev\workspace-neno3\tomcat85\conf\server.xml`
+
+### 2.1.1 digester 处理相关 class
+* **StandardServer**
+```
+public StandardServer() {
+        super();
+        globalNamingResources = new NamingResourcesImpl();
+        globalNamingResources.setContainer(this);
+        if (isUseNaming()) {
+            namingContextListener = new NamingContextListener();
+            addLifecycleListener(namingContextListener);
+        } else {
+            namingContextListener = null;
+        }
+    }
+
+    private Service services[] = new Service[0];
+    // 设置 parentClassloader 为 
+    @Override
+    public void setParentClassLoader(ClassLoader parent) {
+        ClassLoader oldParentClassLoader = this.parentClassLoader;
+        this.parentClassLoader = parent;
+        support.firePropertyChange("parentClassLoader", oldParentClassLoader, this.parentClassLoader);
+    }
+
+    /**
+     * Return the parent class loader for this component.
+     */
+    @Override
+    public ClassLoader getParentClassLoader() {
+        if (parentClassLoader != null)
+            return (parentClassLoader);
+        if (catalina != null) {
+            return (catalina.getParentClassLoader());
+        }
+        return (ClassLoader.getSystemClassLoader());
+    }
+```
+* **ContainerBase**
+```
+protected final HashMap<String, Container> children = new HashMap<>();
+protected final List<ContainerListener> listeners = new CopyOnWriteArrayList<>();
+protected Container parent = null;
+protected ClassLoader parentClassLoader = null;
+protected final Pipeline pipeline = new StandardPipeline(this);
+private volatile Realm realm = null;
+protected static final StringManager sm = StringManager.getManager(Constants.Package);
+protected ThreadPoolExecutor startStopExecutor;
+
+@Override
+    public void addChild(Container child) {
+        if (Globals.IS_SECURITY_ENABLED) {
+            PrivilegedAction<Void> dp =
+                new PrivilegedAddChild(child);
+            AccessController.doPrivileged(dp);
+        } else {
+            addChildInternal(child);
+        }
+    }
+```
+* **StandardEngine extends ContainerBase**
+```
+/**
+     * Create a new StandardEngine component with the default basic Valve.
+     */
+    public StandardEngine() {
+        super();
+        pipeline.setBasic(new StandardEngineValve());
+        /* Set the jmvRoute using the system property jvmRoute */
+        try {
+            setJvmRoute(System.getProperty("jvmRoute"));
+        } catch(Exception ex) {
+            log.warn(sm.getString("standardEngine.jvmRouteFail"));
+        }
+        // By default, the engine will hold the reloading thread
+        backgroundProcessorDelay = 10;
+    }
+
+private Service service = null;
+
+@Override
+    public ClassLoader getParentClassLoader() {
+        if (parentClassLoader != null)
+            return (parentClassLoader);
+        if (service != null) {
+            return (service.getParentClassLoader());
+        }
+        return (ClassLoader.getSystemClassLoader());
+    }
+```
