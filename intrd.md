@@ -804,6 +804,7 @@ String docBase = context.getDocBase();  // jack
 然后处理 war, dir 等逻辑，最终  context.setDocBase(docBase); // jack
 
 ### 2.4.3 hostconfig.deployDirectory(cn, dir) 之 StandardContext.start 处理  
+首先看一个类 StandardRoot，其代表对 [Resource](https://tomcat.apache.org/tomcat-8.5-doc/config/resources.html) 的处理。
 
 
 
