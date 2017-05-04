@@ -724,13 +724,13 @@ xmlCopy = xmlCopy = new File(host.getConfigBaseFile(), cn.getBaseName() + ".xml"
    ```
 #### 4. 设置 StandardContext
 ```
-    context.addLifecycleListener(listener);
+    context.addLifecycleListener(listener);  // 加入 ContextConfig linstener
 
-    context.setName(cn.getName());
-    context.setPath(cn.getPath());
-    context.setWebappVersion(cn.getVersion());
-    context.setDocBase(cn.getBaseName());
-    host.addChild(context);
+    context.setName(cn.getName());  // /jack
+    context.setPath(cn.getPath());  // /jack
+    context.setWebappVersion(cn.getVersion()); // ""
+    context.setDocBase(cn.getBaseName()); // jack
+    host.addChild(context);  // 在 StandardHost 中加入 StandardContext， 新开线程对 StandardContext 处理
 ```
 
 
