@@ -452,7 +452,7 @@ public void setExecutor(Executor executor) {
 * Http11NioProtocol 包装 NioEndpoint 对象，主要通过 get/set 方法，设置其参数
 * Digester 处理XML时，根据配置信息，调用 Http11NioProtocol, 设置其相关属性，也就是对 endpoint 相关属性进行设置
 
-## 2.2 start() 处理
+## 2.3 start() 处理
 Catalin init 之后，紧接着可以对其进行 start 处理。
 
 ![](https://github.com/duoduop/tomcat/blob/master/docs/pic/server_start_child_start.png)
@@ -558,7 +558,33 @@ startInternal 代码如下：
 ```   
 在 parent.startInternal 中，处理逻辑与 engine 相同，当前处理的逻辑包括：  
 * `pipeline.start()` 即对 `AccessLogValve`、`ErrorReportValve`、`StandardHostValve`  进行处理
-* setState(LifecycleState.STARTING); 触发 Hostconfig 处理
+* setState(LifecycleState.STARTING); 触发 Hostconfig 处理，这里_**当 state=START时，处理见 2.4**_
 * threadStart(); 启动后台处理线程
+
+## 2.4 Hostconfig 真正部署一个 project 流程
+当 state=START 时， hostconfig 进入 Hostconfig.start() 进行具project部署处理，该方法主要代码为：
+```
+if (host.getDeployOnStartup())
+            deployApps();
+```
+查看 deployApps()
+```
+/**
+     * Deploy applications for any directories or WAR files that are found
+     * in our "application root" directory.
+     */
+    protected void deployApps() {
+
+        File appBase = host.getAppBaseFile();
+        File configBase = host.getConfigBaseFile();
+        String[] filteredAppPaths = filterAppPaths(appBase.list());
+        // Deploy XML descriptors from configBase
+        deployDescriptors(configBase, configBase.list());
+        // Deploy WARs 首先部署 wars
+        deployWARs(appBase, filteredAppPaths);
+        // Deploy expanded folders, 再部署文件夹格式
+        deployDirectories(appBase, filteredAppPaths);
+    }
+```
 
 
