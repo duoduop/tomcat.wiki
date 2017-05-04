@@ -349,3 +349,42 @@ startInternal 代码如下：
     }
 ```
 总结一下： NioEndpoint 通过 bind 来初始化 server 配置，通过 startInternal 方法创建 Poller & Acceptor 对象，用于监听 socket 请求并处理对应 SelectedKey.  在 `AbstractEndpoint `中，定义了 connect 的各种参数及 set/get 方法,如: address、backlog、keepAliveTimeout 等。
+
+回到 Http11NioProtocol， 其构造函数为 super(new NioEndpoint())，可以看出主要是对 endpoint 对象进行处理。典型过程如：
+1. 解析XML时
+```
+Executor ex = null;
+if ( attributes.getValue("executor")!=null ) {
+       ex = svc.getExecutor(attributes.getValue("executor"));
+}
+Connector con = new Connector(attributes.getValue("protocol"));
+if (ex != null) {
+    setExecutor(con, ex);
+}
+```
+2.  XML处理时设置
+```
+private static void setExecutor(Connector con, Executor ex) throws Exception {
+        Method m = IntrospectionUtils.findMethod(con.getProtocolHandler().getClass(),"setExecutor",new Class[] {java.util.concurrent.Executor.class});
+        if (m!=null) {
+            m.invoke(con.getProtocolHandler(), new Object[] {ex});
+        }else {
+            log.warn(sm.getString("connector.noSetExecutor", con));
+        }
+    }
+```
+3.  Http11NioProtocol 设置代码
+```
+@Override
+    public Executor getExecutor() { return endpoint.getExecutor(); }
+    public void setExecutor(Executor executor) {
+        endpoint.setExecutor(executor);
+    }
+```
+4.  NioEndpoint 设置代码
+```
+public void setExecutor(Executor executor) {
+        this.executor = executor;
+        this.internalExecutor = (executor == null);
+    }
+```
