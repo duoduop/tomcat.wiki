@@ -822,6 +822,9 @@ allResources.add(postResources);
 
 一般情况，得到的 resource 会跟一个 cache 关联，缓存起来。如Catalina:type=WebResourceRoot,host=localhost,context=/jack,name=Cache 
 
+
+#### StandardRoot 对  allResources 处理
+* **创建 mainResources **  
 默认情况下 mainResources 资源位置
 ```
 protected WebResourceSet createMainResourceSet() {
@@ -851,7 +854,6 @@ protected WebResourceSet createMainResourceSet() {
         return mainResourceSet;
     }
 ```
-#### StandardRoot 对  allResources 处理
 * **设置 Manifest**  
 ```
 if not classResources {
@@ -867,6 +869,20 @@ if not classResources {
             }
         }
 }
+```
+* ** processWebInfLib **
+```
+private void processWebInfLib() {
+        // 列出 /WEB-INF/lib下所有 jars
+        WebResource[] possibleJars = listResources("/WEB-INF/lib", false);
+
+        for (WebResource possibleJar : possibleJars) {
+            if (possibleJar.isFile() && possibleJar.getName().endsWith(".jar")) {
+                createWebResourceSet(ResourceSetType.CLASSES_JAR,
+                        "/WEB-INF/classes", possibleJar.getURL(), "/");
+            }
+        }
+    }
 ```
 
 
