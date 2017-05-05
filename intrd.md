@@ -1096,3 +1096,31 @@ protected synchronized void configureStart() {
    webConfig();
 }
 ```
+
+其中 webConfig 代码处理逻辑如下：
+```
+// 扫描适用于Web应用程序的web.xml文件，并使用规范中定义的规则进行合并。 对于全局web.xml文件，其中存在重复的配置，最具体的级别获胜。 即应用程序的web.xml优先于主机级别或全局web.xml文件。
+protected void webConfig() {
+    WebXmlParser webXmlParser = new WebXmlParser(context.getXmlNamespaceAware(), context.getXmlValidation(), context.getXmlBlockExternal());
+    Set<WebXml> defaults = new HashSet<>();
+
+    // 通过 digester 对象，将 D:/dev/workspace-neno3/tomcat85/conf/web.xml 解析成 WebXml() 对象
+    defaults.add(getDefaultWebXmlFragment(webXmlParser));
+
+    // Parse context level web.xml
+    // 处理 /dev/workspace-neno3/tomcat85/webapps/jack/WEB-INF/web.xml，将其转换为 WebXml()对象
+    InputSource contextWebXml = getContextWebXmlSource();
+    if (!webXmlParser.parseWebXml(contextWebXml, webXml, false)) {
+       ok = false;
+    }
+    // 步骤1.识别应用程序和容器提供的所有JAR。 如果任何应用程序JAR具有一个web-fragment.xml，那么它将在此处被解析。 对于容器提供的JAR，web-fragment.xml文件将被忽略。
+    Map<String,WebXml> fragments = processJarsForWebFragments(webXml, webXmlParser);
+
+    // Step 2. Order the fragments.
+    Set<WebXml> orderedFragments = null;
+    orderedFragments = WebXml.orderWebFragments(webXml, fragments, sContext);
+
+    // Step 3. Look for ServletContainerInitializer implementations
+    processServletContainerInitializers();
+｝
+```
