@@ -781,7 +781,7 @@ defaultContextFile = context.getCatalinaBase()+defaultContextXml // D:\dev\works
    digester.setUseContextClassLoader(false);
 5. digester.parse(source);
 ```
-* ** 对hostContextFile进行处理 **
+* **对hostContextFile进行处理**
 ```
 File hostContextFile = new File(getHostConfigBase(), Constants.HostContextXml); // D:\dev\workspace-neno3\tomcat85\conf\Catalina\localhost\context.xml.default
 ```
@@ -818,13 +818,17 @@ allResources.add(jarResources);
 // Resources defined by the <PostResource> element in the web application's context.xml. Resources will be searched in the order they were specified.
 allResources.add(postResources);
 ```
+这些 resources 类型为: List<WebResourceSet> preResources = new ArrayList<>();
+
+![](https://github.com/duoduop/tomcat/blob/master/docs/pic/webresourceset.png)
+
 一般用默认 resources 就够了，如WEB项目会找 WEB-INF/classes， WEB-INF/lib 等。
 
 一般情况，得到的 resource 会跟一个 cache 关联，缓存起来。如Catalina:type=WebResourceRoot,host=localhost,context=/jack,name=Cache 
 
 
 #### StandardRoot 对  allResources 处理
-* **创建 mainResources **  
+* **创建mainResources**  
 默认情况下 mainResources 资源位置
 ```
 protected WebResourceSet createMainResourceSet() {
@@ -854,7 +858,7 @@ protected WebResourceSet createMainResourceSet() {
         return mainResourceSet;
     }
 ```
-* **设置 Manifest**  
+* **设置Manifest**  
 ```
 if not classResources {
    if (getWebAppMount().equals("")) {
@@ -870,7 +874,7 @@ if not classResources {
         }
 }
 ```
-* ** processWebInfLib **
+* **processWebInfLib**
 ```
 private void processWebInfLib() {
         // 列出 /WEB-INF/lib下所有 jars
