@@ -1055,9 +1055,20 @@ private ClassLoader(Void unused, ClassLoader parent) {
         }
     }
 ```
-接着设置 classLoader 即 servletContext 属性值
+接着，设置 classLoader 即 servletContext 属性值
 classLoader.setResources(context.getResources());
 classLoader.setDelegate(this.delegate);
 
 // Configure our repositories
 setClassPath(); // 设置 context attribute 的 org.apache.catalina.jsp_classpath 属性值为 `sharedLoader + appLoader + extLoader` 的字符串拼接
+
+然后， 执行 `((Lifecycle) classLoader).start();` ，主要用于设置
+```
+WebResource classes = resources.getResource("/WEB-INF/classes");
+localRepositories.add(classes.getURL());
+
+WebResource[] jars = resources.listResources("/WEB-INF/lib");
+for (WebResource jar : jars) {
+  localRepositories.add(jar.getURL());
+}
+```
