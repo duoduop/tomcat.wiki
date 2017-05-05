@@ -818,7 +818,7 @@ allResources.add(jarResources);
 // Resources defined by the <PostResource> element in the web application's context.xml. Resources will be searched in the order they were specified.
 allResources.add(postResources);
 ```
-这些 resources 类型可以为: `WebResourceSet`，`JarWarResourceSet`，`JarResourceSet`，`FileResourceSet`，`DirResourceSet`等，其中 WebResourceSet继续关系如下：
+这些 resources 类型可以为: `WebResourceSet`，`JarWarResourceSet`，`WarWarResourceSet`，`JarResourceSet`，`FileResourceSet`，`DirResourceSet`等，其中 WebResourceSet继续关系如下：
 
 ![](https://github.com/duoduop/tomcat/blob/master/docs/pic/webresourceset.png)
 
@@ -882,6 +882,8 @@ private void processWebInfLib() {
 
         for (WebResource possibleJar : possibleJars) {
             if (possibleJar.isFile() && possibleJar.getName().endsWith(".jar")) {
+                //例如：base = D:\dev\workspace-neno3\tomcat85\webapps\jack\WEB-INF\lib\hibernate-validator-5.3.4.Final.jar
+                //webAppMount = /WEB-INF/classes
                 createWebResourceSet(ResourceSetType.CLASSES_JAR, "/WEB-INF/classes", possibleJar.getURL(), "/");
             }
         }
