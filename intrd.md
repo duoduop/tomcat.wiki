@@ -1134,6 +1134,21 @@ protected void webConfig() {
 
     // step 6. Merge web-fragment.xml files into the main web.xml
     ok = webXml.merge(orderedFragments);
+
+    // Step 7. Apply global defaults
+            // Have to merge defaults before JSP conversion since defaults
+            // provide JSP servlet definition.
+            webXml.merge(defaults);
+
+            // Step 8. Convert explicitly mentioned jsps to servlets
+            if (ok) {
+                convertJsps(webXml);
+            }
+
+            // Step 9. Apply merged web.xml to Context
+            if (ok) {
+                configureContext(webXml);
+            } 
 ｝
 ```
 * 步骤6.1: processServletContainerInitializers()
