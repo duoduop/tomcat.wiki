@@ -1139,7 +1139,7 @@ WebappServiceLoader<ServletContainerInitializer> loader = new WebappServiceLoade
       --> org.springframework.web.SpringServletContainerInitializer
 detectedScis = loader.load(ServletContainerInitializer.class);
 ```
-以 ``为例，其代码如下：
+以 `ServletContainerInitializer`为例，其代码如下：
 ```
 @HandlesTypes(WebApplicationInitializer.class)
 public class SpringServletContainerInitializer implements ServletContainerInitializer {
