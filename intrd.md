@@ -982,6 +982,10 @@ private WebappClassLoaderBase createClassLoader() throws Exception {
         return classLoader;
     }
 ```
+这里，classloader ParallelWebappClassLoader 继承关系图如下：
+
+![](https://github.com/duoduop/tomcat/blob/master/docs/pic/parallelwebappclassloader.png)
+
 调用关系：
 ```
     public ParallelWebappClassLoader(ClassLoader parent) {
@@ -1072,3 +1076,6 @@ for (WebResource jar : jars) {
   localRepositories.add(jar.getURL());
 }
 ```
+
+最终，得到 WebappLoader 信息如下:
+![](https://github.com/duoduop/tomcat/blob/master/docs/pic/ParallelWebappClassLoader2.png) ![](https://github.com/duoduop/tomcat/blob/master/docs/pic/WebappLoader.png)
