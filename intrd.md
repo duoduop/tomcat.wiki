@@ -805,7 +805,12 @@ String docBase = context.getDocBase();  // jack
 
 ### 2.4.3 hostconfig.deployDirectory(cn, dir) 之 StandardContext.start 处理  
 进入 StandardContext，其处理步骤如下：
-#### setResources(new StandardRoot(this));
+{
+  setResources(new StandardRoot(this)); // 见 步骤1
+  resourcesStart();  // 步骤2
+  
+}
+#### 步骤1、 setResources(new StandardRoot(this));
 这里 StandardRoot，其代表对 [Resource](https://tomcat.apache.org/tomcat-8.5-doc/config/resources.html) 的组织。包括：
 ```
 // Resources defined by the <PreResource> element in the web application's context.xml. Resources will be searched in the order they were specified.
@@ -827,7 +832,7 @@ allResources.add(postResources);
 一般情况，得到的 resource 会跟一个 cache 关联，缓存起来。如Catalina:type=WebResourceRoot,host=localhost,context=/jack,name=Cache 
 
 
-#### StandardRoot 对  allResources 处理
+#### 步骤2 StandardRoot 对  allResources 处理
 * **创建mainResources**  
 默认情况下 mainResources 资源位置
 ```
@@ -890,7 +895,7 @@ private void processWebInfLib() {
     }
 ```
 
-
+#### 针对 servlet 3.0+ 还要考虑根据是否配置对 /WEB-INF/classes/META-INF/resources 处理
 
 
 
