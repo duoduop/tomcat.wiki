@@ -805,9 +805,10 @@ String docBase = context.getDocBase();  // jack
 
 ### 2.4.3 hostconfig.deployDirectory(cn, dir) 之 StandardContext.start 处理  
 进入 StandardContext，其处理步骤如下：
-{
+startInternal() {
   setResources(new StandardRoot(this)); // 见 步骤1
   resourcesStart();  // 步骤2
+  WebappLoader webappLoader = new WebappLoader(getParentClassLoader()); // 步骤3
   
 }
 #### 步骤1、 setResources(new StandardRoot(this));
@@ -895,7 +896,35 @@ private void processWebInfLib() {
     }
 ```
 
-#### 针对 servlet 3.0+ 还要考虑根据是否配置对 /WEB-INF/classes/META-INF/resources 处理
+**针对 servlet 3.0+ 还要考虑根据是否配置对 /WEB-INF/classes/META-INF/resources 处理**
+
+#### 步骤3、 设置 WebappLoader (sharedLoader)
+WebappLoader 用于加载每个 project 的资源，其类定义如下：
+```
+    //The class loader being managed by this Loader component.
+    private WebappClassLoaderBase classLoader = null;
+
+    // The Context with which this Loader has been associated. 
+    private Context context = null;
+
+    //The "follow standard delegation model" flag that will be used to configure our ClassLoader.
+    private boolean delegate = false;
+
+    /**
+     * The Java class name of the ClassLoader implementation to be used.
+     * This class should extend WebappClassLoaderBase, otherwise, a different
+     * loader implementation must be used.
+     */
+    private String loaderClass = ParallelWebappClassLoader.class.getName();
+
+    // The parent class loader of the class loader we will create.
+    private ClassLoader parentClassLoader = null;
+
+    public WebappLoader(ClassLoader parent) {
+        super();
+        this.parentClassLoader = parent;
+    }
+```
 
 
 
