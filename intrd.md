@@ -1077,6 +1077,6 @@ for (WebResource jar : jars) {
 }
 ```
 
-最终，得到 WebappLoader 信息如下:
-![](https://github.com/duoduop/tomcat/blob/master/docs/pic/ParallelWebappClassLoader2.png) 
+最终，得到 WebappLoader 信息如下:   
+![](https://github.com/duoduop/tomcat/blob/master/docs/pic/ParallelWebappClassLoader2.png)
 ![](https://github.com/duoduop/tomcat/blob/master/docs/pic/WebappLoader.png)
