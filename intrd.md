@@ -805,15 +805,15 @@ String docBase = context.getDocBase();  // jack
 
 ### 2.4.3 hostconfig.deployDirectory(cn, dir) 之 StandardContext.start 处理  
 进入 StandardContext，其处理步骤如下：
+```
 startInternal() {
-  setResources(new StandardRoot(this)); // 见 步骤1
+  setResources(new StandardRoot(this)); // 见 步骤1  
   resourcesStart();  // 步骤2
   WebappLoader webappLoader = new WebappLoader(getParentClassLoader());  // 步骤3
   standardContext.loader = webappLoader; 
   postWorkDirectory(); // 步骤4
-  standardContex.workDir = work\Catalina\localhost\jack
-  
 }
+```
 #### 步骤1、 setResources(new StandardRoot(this));
 这里 StandardRoot，其代表对 [Resource](https://tomcat.apache.org/tomcat-8.5-doc/config/resources.html) 的组织。包括：
 ```
@@ -955,5 +955,11 @@ WebappLoader 用于加载每个 project 的资源，其类定义如下：
         // Populate session tracking modes
         populateSessionTrackingModes();
     }
+```
+有了 ApplicationContext context 后， 做如下设置：
+```
+StandardcContext.context = context;
+StandardcContext.setAttribute(ServletContext.TEMPDIR, dir);
+StandardcContext.setAttributeReadOnly(ServletContext.TEMPDIR);
 ```
 
