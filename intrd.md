@@ -1121,6 +1121,16 @@ protected void webConfig() {
     orderedFragments = WebXml.orderWebFragments(webXml, fragments, sContext);
 
     // Step 3. Look for ServletContainerInitializer implementations
-    processServletContainerInitializers();
+    processServletContainerInitializers(); // 见步骤 6.1
 ｝
+```
+* 步骤6.1: processServletContainerInitializers()
+```
+WebappServiceLoader<ServletContainerInitializer> loader = new WebappServiceLoader<>(context);
+// 查找所有包含文件 META-INF/services/javax.servlet.ServletContainerInitializer 的 jars，其类型为： ServletContainerInitializer.class
+// 找到的例子： jar:file:/D:/dev/workspace-neno3/tomcat85/lib/jasper.jar!/META-INF/services/javax.servlet.ServletContainerInitializer --> org.apache.jasper.servlet.JasperInitializer
+// jar:file:/D:/dev/workspace-neno3/tomcat85/lib/tomcat-websocket.jar!/META-INF/services/javax.servlet.ServletContainerInitializer --> org.apache.tomcat.websocket.server.WsSci
+// jar:file:/D:/dev/workspace-neno3/tomcat85/webapps/jack/WEB-INF/lib/logback-classic-1.1.11.jar!/META-INF/services/javax.servlet.ServletContainerInitializer --> ch.qos.logback.classic.servlet.LogbackServletContainerInitializer
+// jar:file:/D:/dev/workspace-neno3/tomcat85/webapps/jack/WEB-INF/lib/spring-web-4.3.7.RELEASE.jar!/META-INF/services/javax.servlet.ServletContainerInitializer --> org.springframework.web.SpringServletContainerInitializer
+detectedScis = loader.load(ServletContainerInitializer.class);
 ```
