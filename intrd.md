@@ -996,7 +996,7 @@ private WebappClassLoaderBase createClassLoader() throws Exception {
         if (p == null) {
             p = getSystemClassLoader();
         }
-        this.parent = p;
+        this.parent = p;  // sharedLoader，即 java.net.URLClassLoader@3419866c
 
         ClassLoader j = String.class.getClassLoader();
         if (j == null) {
@@ -1005,7 +1005,7 @@ private WebappClassLoaderBase createClassLoader() throws Exception {
                 j = j.getParent();
             }
         }
-        this.javaseClassLoader = j;
+        this.javaseClassLoader = j;  // sun.misc.Launcher$ExtClassLoader@17d0685f
 
         securityManager = System.getSecurityManager();
         if (securityManager != null) {
