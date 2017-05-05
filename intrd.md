@@ -1175,3 +1175,5 @@ public class SpringServletContainerInitializer implements ServletContainerInitia
 WebApplicationInitializer 子类有
 
 ![](https://github.com/duoduop/tomcat/blob/master/docs/pic/webapplicationinitializer.png)
+
+其中，`SpringBootServletInitializer` 正是 SpringBoot 的扩展点
