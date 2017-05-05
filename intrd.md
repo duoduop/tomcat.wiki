@@ -1128,6 +1128,12 @@ protected void webConfig() {
     for (WebResource webResource : webResources) {
       processAnnotationsWebResource(webResource, webXml, webXml.isMetadataComplete(), javaClassCache);
     }
+
+    // step 5. 对所有 jars， 处理
+    processAnnotations(orderedFragments, webXml.isMetadataComplete(), javaClassCache);
+
+    // step 6. Merge web-fragment.xml files into the main web.xml
+    ok = webXml.merge(orderedFragments);
 ｝
 ```
 * 步骤6.1: processServletContainerInitializers()
