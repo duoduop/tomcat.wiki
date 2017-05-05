@@ -939,10 +939,21 @@ WebappLoader 用于加载每个 project 的资源，其类定义如下：
     
     StandardContext.context = new ApplicationContext(this);
 ```
-这里 ApplicationContext 类图如下：
+这里 `ApplicationContext ... implements javax.servlet.ServletContext` 类图如下：
 
 ![](https://github.com/duoduop/tomcat/blob/master/docs/pic/applicationcontext.png)
 
+可以看出`ApplicationContext`与我们常见的 web.xml 里 servlet、filter、linstener 结合在一起了。   
+`ApplicationContext` 构造函数为：
+```
+ public ApplicationContext(StandardContext context) {
+        super();
+        this.context = context;
+        this.service = ((Engine) context.getParent().getParent()).getService();
+        this.sessionCookieConfig = new ApplicationSessionCookieConfig(context);
 
-
+        // Populate session tracking modes
+        populateSessionTrackingModes();
+    }
+```
 
