@@ -1122,6 +1122,12 @@ protected void webConfig() {
 
     // Step 3. Look for ServletContainerInitializer implementations
     processServletContainerInitializers(); // 见步骤 6.1
+
+    // step 4. 对 `/WEB-INF/classes` 的 class， 处理 `@WebServlet, @WebFilter, @WebListener`
+    WebResource[] webResources = context.getResources().listResources("/WEB-INF/classes");
+    for (WebResource webResource : webResources) {
+      processAnnotationsWebResource(webResource, webXml, webXml.isMetadataComplete(), javaClassCache);
+    }
 ｝
 ```
 * 步骤6.1: processServletContainerInitializers()
@@ -1177,3 +1183,51 @@ WebApplicationInitializer 子类有
 ![](https://github.com/duoduop/tomcat/blob/master/docs/pic/webapplicationinitializer.png)
 
 其中，`SpringBootServletInitializer` 正是 SpringBoot 的扩展点
+
+**以 SpringBoot 为例，看看 Tomcat 怎么加载一个 project 的 class**
+1. 定义 `public class ServletInitializer extends SpringBootServletInitializer `
+2. 加载代码 `clazz = Introspection.loadClass(context, className);`
+3.  loadClass 代码即
+```
+public static Class<?> loadClass(Context context, String className) {
+        ClassLoader cl = context.getLoader().getClassLoader();
+        Log log = context.getLogger();
+        Class<?> clazz = null;
+        try {
+            clazz = cl.loadClass(className);
+        } catch (ClassNotFoundException | NoClassDefFoundError | ClassFormatError e) {
+            log.debug(sm.getString("introspection.classLoadFailed", className), e);
+        } catch (Throwable t) {
+            ExceptionUtils.handleThrowable(t);
+            log.debug(sm.getString("introspection.classLoadFailed", className), t);
+        }
+        return clazz;
+    }
+```
+这里 cl 即自定义的 ParallelWebappClassLoader
+4. 上述 clazz=cl.loadClass(className)  即   
+```
+WebappClassLoaderBase ==>
+@Override
+    public Class<?> loadClass(String name) throws ClassNotFoundException {
+        return (loadClass(name, false));
+    }
+```
+这里首先会查找是否已经实例化，如果已实例化，则直接返回，如果未实例化，则：  
+根据 `WebappClassLoaderBase.javaseClassLoader(即 extClassload)`先加载 className，如可以，则说明是JVM自身的class，返回。如不可以加载，即找不到，则：   
+`clazz = findClass(name);`
+即查看 `/WEB-INF/classes` 下的 resource: `/WEB-INF/classes/com/saysayduo/sample/ServletInitializer.class`,如果存在，则：
+```
+// packageName: com.saysayduo.sample
+// manifest: 
+// codeBase: file:/D:/dev/workspace-neno3/tomcat85/webapps/jack/WEB-INF/classes/
+definePackage(packageName, manifest, codeBase);
+```
+最终看到真正加载 class 的地方：
+```
+// byte[] binaryContent = resource.getContent();
+clazz = defineClass(name, binaryContent, 0, binaryContent.length, new CodeSource(codeBase, certificates));
+```
+其调用关系如图：
+
+![](https://github.com/duoduop/tomcat/blob/master/docs/pic/loadaclass.png)
