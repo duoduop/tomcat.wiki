@@ -1139,3 +1139,39 @@ WebappServiceLoader<ServletContainerInitializer> loader = new WebappServiceLoade
       --> org.springframework.web.SpringServletContainerInitializer
 detectedScis = loader.load(ServletContainerInitializer.class);
 ```
+以 ``为例，其代码如下：
+```
+@HandlesTypes(WebApplicationInitializer.class)
+public class SpringServletContainerInitializer implements ServletContainerInitializer {
+   public void onStartup(Set<Class<?>> webAppInitializerClasses, ServletContext servletContext) throws ServletException {
+	List<WebApplicationInitializer> initializers = new LinkedList<WebApplicationInitializer>();
+        if (webAppInitializerClasses != null) {
+		for (Class<?> waiClass : webAppInitializerClasses) {
+			// Be defensive: Some servlet containers provide us with invalid classes, no matter what @HandlesTypes says...
+			if (!waiClass.isInterface() && !Modifier.isAbstract(waiClass.getModifiers()) &&
+						WebApplicationInitializer.class.isAssignableFrom(waiClass)) {
+				try {
+					initializers.add((WebApplicationInitializer) waiClass.newInstance());
+				} catch (Throwable ex) {
+					throw new ServletException("Failed to instantiate WebApplicationInitializer class", ex);
+				}
+			}
+		}
+	}
+
+	if (initializers.isEmpty()) {
+		servletContext.log("No Spring WebApplicationInitializer types detected on classpath");
+		return;
+	}
+
+	servletContext.log(initializers.size() + " Spring WebApplicationInitializers detected on classpath");
+	AnnotationAwareOrderComparator.sort(initializers);
+	for (WebApplicationInitializer initializer : initializers) {
+		initializer.onStartup(servletContext);
+	}
+    }
+}
+```
+WebApplicationInitializer 子类有
+
+![](https://github.com/duoduop/tomcat/blob/master/docs/pic/webapplicationinitializer.png)
