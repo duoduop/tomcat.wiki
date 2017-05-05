@@ -808,7 +808,10 @@ String docBase = context.getDocBase();  // jack
 startInternal() {
   setResources(new StandardRoot(this)); // 见 步骤1
   resourcesStart();  // 步骤2
-  WebappLoader webappLoader = new WebappLoader(getParentClassLoader()); // 步骤3
+  WebappLoader webappLoader = new WebappLoader(getParentClassLoader());  // 步骤3
+  standardContext.loader = webappLoader; 
+  postWorkDirectory(); // 步骤4
+  standardContex.workDir = work\Catalina\localhost\jack
   
 }
 #### 步骤1、 setResources(new StandardRoot(this));
@@ -898,7 +901,7 @@ private void processWebInfLib() {
 
 **针对 servlet 3.0+ 还要考虑根据是否配置对 /WEB-INF/classes/META-INF/resources 处理**
 
-#### 步骤3、 设置 WebappLoader (sharedLoader)
+#### 步骤3、 实例化 WebappLoader (sharedLoader)
 WebappLoader 用于加载每个 project 的资源，其类定义如下：
 ```
     //The class loader being managed by this Loader component.
@@ -925,7 +928,20 @@ WebappLoader 用于加载每个 project 的资源，其类定义如下：
         this.parentClassLoader = parent;
     }
 ```
+#### 步骤4 postWorkDirectory(); 
+```
+  StandardContext.workDir = work\Catalina\localhost\jack
 
+    /**
+     * The ServletContext implementation associated with this Context.
+     */
+    protected ApplicationContext context = null;
+    
+    StandardContext.context = new ApplicationContext(this);
+```
+这里 ApplicationContext 类图如下：
+
+![](https://github.com/duoduop/tomcat/blob/master/docs/pic/applicationcontext.png)
 
 
 
