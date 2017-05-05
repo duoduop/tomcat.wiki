@@ -812,6 +812,7 @@ startInternal() {
   WebappLoader webappLoader = new WebappLoader(getParentClassLoader());  // 步骤3
   standardContext.loader = webappLoader; 
   postWorkDirectory(); // 步骤4
+  ((Lifecycle) loader).start(); // 步骤5
 }
 ```
 #### 步骤1、 setResources(new StandardRoot(this));
@@ -962,4 +963,95 @@ StandardcContext.context = context;
 StandardcContext.setAttribute(ServletContext.TEMPDIR, dir);
 StandardcContext.setAttributeReadOnly(ServletContext.TEMPDIR);
 ```
+#### 步骤5 ((Lifecycle) loader).start(); 即: WebappLoader.startInternal()
+首先，创建 `classloader = createClassLoader();`
+```
+private WebappClassLoaderBase createClassLoader() throws Exception {
+        // private String loaderClass = ParallelWebappClassLoader.class.getName();
+        Class<?> clazz = Class.forName(loaderClass);
+        WebappClassLoaderBase classLoader = null;
 
+        if (parentClassLoader == null) {
+            parentClassLoader = context.getParentClassLoader();
+        }
+        Class<?>[] argTypes = { ClassLoader.class };
+        Object[] args = { parentClassLoader };
+        Constructor<?> constr = clazz.getConstructor(argTypes);
+        classLoader = (WebappClassLoaderBase) constr.newInstance(args);
+
+        return classLoader;
+    }
+```
+调用关系：
+```
+    public ParallelWebappClassLoader(ClassLoader parent) {
+        super(parent);  // parent = sharedLoader
+    }
+====> 
+    protected WebappClassLoaderBase(ClassLoader parent) {
+
+        super(new URL[0], parent);
+
+        ClassLoader p = getParent();
+        if (p == null) {
+            p = getSystemClassLoader();
+        }
+        this.parent = p;
+
+        ClassLoader j = String.class.getClassLoader();
+        if (j == null) {
+            j = getSystemClassLoader();
+            while (j.getParent() != null) {
+                j = j.getParent();
+            }
+        }
+        this.javaseClassLoader = j;
+
+        securityManager = System.getSecurityManager();
+        if (securityManager != null) {
+            refreshPolicy();
+        }
+    }
+===> 
+public URLClassLoader(URL[] urls, ClassLoader parent) {
+        super(parent);
+        // this is to make the stack depth consistent with 1.1
+        SecurityManager security = System.getSecurityManager();
+        if (security != null) {
+            security.checkCreateClassLoader();
+        }
+        ucp = new URLClassPath(urls);
+        this.acc = AccessController.getContext();
+    }
+===> 
+protected SecureClassLoader(ClassLoader parent) {
+        super(parent);
+        // this is to make the stack depth consistent with 1.1
+        SecurityManager security = System.getSecurityManager();
+        if (security != null) {
+            security.checkCreateClassLoader();
+        }
+        initialized = true;
+    }
+===>
+protected ClassLoader(ClassLoader parent) {
+        this(checkCreateClassLoader(), parent);
+    }
+===> 
+private ClassLoader(Void unused, ClassLoader parent) {
+        this.parent = parent;
+        if (ParallelLoaders.isRegistered(this.getClass())) {
+            parallelLockMap = new ConcurrentHashMap<>();
+            package2certs = new ConcurrentHashMap<>();
+            domains =
+                Collections.synchronizedSet(new HashSet<ProtectionDomain>());
+            assertionLock = new Object();
+        } else {
+            // no finer-grained lock; lock on the classloader instance
+            parallelLockMap = null;
+            package2certs = new Hashtable<>();
+            domains = new HashSet<>();
+            assertionLock = this;
+        }
+    }
+```
